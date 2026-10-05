@@ -84,6 +84,29 @@ vuelve a la cámara del celular.
    Fijar app) para que la app no se cierre. Se puede usar una cámara USB o HDMI (ver abajo) para
    mejor alcance.
 
+## Ingreso con huella / Face ID
+
+Funciona como en las apps de bancos:
+
+1. El primer ingreso es con correo y contraseña. Al entrar, la app pregunta
+   **"¿Ingresar con huella / Face ID?"** → *Activar* pide la huella o el rostro para confirmar.
+2. Desde ahí, al abrir la app se pide la huella de una vez (botón rojo **Ingresar con …**).
+   La contraseña sigue disponible debajo.
+3. Si la app queda más de **5 minutos en segundo plano**, se bloquea y pide la huella al volver
+   (o el PIN del teléfono).
+4. Se activa/desactiva desde el botón **👤** del escáner (*Mi cuenta*), donde también está
+   *Cerrar sesión*. Cerrar sesión no borra la huella: el siguiente ingreso puede ser con huella.
+
+Seguridad:
+
+- La contraseña se guarda **cifrada en el chip de seguridad del teléfono** (Android Keystore /
+  iOS Keychain, solo en ese dispositivo). El sistema solo la entrega después de validar la huella
+  o el rostro; la app nunca ve la huella.
+- Si se **agrega una huella nueva** o se quita el bloqueo de pantalla, el acceso se invalida y la
+  app pide la contraseña de nuevo.
+- Si el administrador **cambia la contraseña** del usuario, el ingreso rápido se desactiva solo.
+- Requiere bloqueo de pantalla y al menos una huella/rostro registrados en el teléfono.
+
 ## Requisitos
 
 - Node 22+
