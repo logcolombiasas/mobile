@@ -4,6 +4,8 @@ import { ActivityIndicator, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from './src/auth/AuthContext';
+import { BiometricOffer } from './src/components/BiometricOffer';
+import { LockScreen } from './src/screens/LockScreen';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { ScannerScreen } from './src/screens/ScannerScreen';
 import { UnauthorizedScreen } from './src/screens/UnauthorizedScreen';
@@ -19,9 +21,14 @@ function Root() {
       </View>
     );
   }
+  if (state.status === 'locked') return <LockScreen />;
   if (state.status !== 'signedIn') return <LoginScreen />;
-  if (!canScan || !mode) return <UnauthorizedScreen />;
-  return <ScannerScreen mode={mode} />;
+  return (
+    <>
+      {!canScan || !mode ? <UnauthorizedScreen /> : <ScannerScreen mode={mode} />}
+      <BiometricOffer />
+    </>
+  );
 }
 
 export default function App() {

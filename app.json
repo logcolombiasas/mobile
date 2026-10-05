@@ -13,7 +13,8 @@
       "infoPlist": {
         "NSCameraUsageDescription": "La cámara se usa para leer las placas de los vehículos en tiempo real.",
         "NSLocationWhenInUseUsageDescription": "La ubicación se registra cuando se detecta un vehículo del listado para coordinar la captura.",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSFaceIDUsageDescription": "SIA Placas usa Face ID para que ingreses de forma rápida y segura."
       }
     },
     "android": {
@@ -56,6 +57,18 @@
           "imageWidth": 240,
           "resizeMode": "contain",
           "backgroundColor": "#FFFFFF"
+        }
+      ],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "SIA Placas usa Face ID para que ingreses de forma rápida y segura."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "SIA Placas usa Face ID para que ingreses de forma rápida y segura."
         }
       ]
     ]

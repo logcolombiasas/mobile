@@ -8,6 +8,7 @@ import { Camera, type Text as OcrResult, type TextRecognitionOptions } from 'rea
 import { createDetection, type SightingContext } from '../api/plates';
 import { type ScanMode, useAuth } from '../auth/AuthContext';
 import { useScannerCamera } from '../camera/useScannerCamera';
+import { AccountSheet } from '../components/AccountSheet';
 import { FixedSiteSetup } from '../components/FixedSiteSetup';
 import { Button, PlateBadge } from '../components/ui';
 import { WantedAlert } from '../components/WantedAlert';
@@ -46,6 +47,7 @@ export function ScannerScreen({ mode }: { mode: ScanMode }) {
   const { getFix, current: gpsFix, permission: gpsPermission } = useCurrentLocation(!fixed);
   const { device, options: cameraOptions, current: currentCamera, selectCamera } = useScannerCamera();
   const [cameraPicker, setCameraPicker] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const { hasPermission, canRequestPermission, requestPermission } = useCameraPermission();
 
   const [paused, setPaused] = useState(false);
@@ -185,8 +187,8 @@ export function ScannerScreen({ mode }: { mode: ScanMode }) {
               <Text style={styles.iconText}>{torch ? '🔦' : '💡'}</Text>
             </Pressable>
           )}
-          <Pressable style={styles.iconBtn} onPress={signOut}>
-            <Text style={styles.iconText}>⎋</Text>
+          <Pressable style={styles.iconBtn} onPress={() => setAccountOpen(true)}>
+            <Text style={styles.iconText}>👤</Text>
           </Pressable>
         </View>
 
@@ -313,6 +315,8 @@ export function ScannerScreen({ mode }: { mode: ScanMode }) {
           </Pressable>
         </Pressable>
       </Modal>
+
+      <AccountSheet visible={accountOpen} onClose={() => setAccountOpen(false)} />
 
       {fixed && siteLoaded && (!site || siteEditor) && (
         <FixedSiteSetup

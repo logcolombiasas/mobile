@@ -1,18 +1,25 @@
-import { useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { translateAuthError, useAuth } from '../auth/AuthContext';
 import { Button, TextField } from '../components/ui';
 import { colors } from '../theme/colors';
 
 export function LoginScreen() {
-  const { state, signIn, confirmNewPassword } = useAuth();
+  const { state, signIn, confirmNewPassword, signInWithBiometrics, biometric } = useAuth();
   const newPassword = state.status === 'newPasswordRequired';
-  const [email, setEmail] = useState('');
+  const quickLogin = biometric.support.available && biometric.settings.enabled && !newPassword;
+  const [email, setEmail] = useState(biometric.settings.email ?? '');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
+  const [bioLoading, setBioLoading] = useState(false);
   const [error, setError] = useState('');
+  const autoPrompted = useRef(false);
+
+  useEffect(() => {
+    if (biometric.settings.email && !email) setEmail(biometric.settings.email);
+  }, [biometric.settings.email]);
 
   const submit = async () => {
     setError('');
@@ -31,6 +38,28 @@ export function LoginScreen() {
     }
   };
 
+  const loginWithBiometrics = useCallback(async () => {
+    setError('');
+    setBioLoading(true);
+    try {
+      await signInWithBiometrics();
+    } catch (e) {
+      setError(translateAuthError(e));
+    } finally {
+      setBioLoading(false);
+    }
+  }, [signInWithBiometrics]);
+
+  // Como en las apps de bancos: al abrir, se pide la huella de una vez
+  // (no si el usuario acaba de cerrar sesión a propósito)
+  const manualSignOut = state.status === 'signedOut' && !!state.manual;
+  useEffect(() => {
+    if (quickLogin && !manualSignOut && !autoPrompted.current) {
+      autoPrompted.current = true;
+      loginWithBiometrics();
+    }
+  }, [quickLogin, manualSignOut, loginWithBiometrics]);
+
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.container}>
@@ -43,6 +72,18 @@ export function LoginScreen() {
         </View>
 
         <View style={styles.card}>
+          {quickLogin && (
+            <>
+              <Pressable style={styles.bioButton} onPress={loginWithBiometrics} disabled={bioLoading}>
+                <Text style={styles.bioIcon}>{biometric.support.icon}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.bioTitle}>{bioLoading ? 'Verificando…' : `Ingresar con ${biometric.support.label}`}</Text>
+                  <Text style={styles.bioEmail} numberOfLines={1}>{biometric.settings.email}</Text>
+                </View>
+              </Pressable>
+              <Text style={styles.divider}>o ingresa con tu contraseña</Text>
+            </>
+          )}
           {newPassword ? (
             <>
               <TextField label="Nueva contraseña" secureTextEntry value={password} onChangeText={setPassword} />
@@ -67,6 +108,7 @@ export function LoginScreen() {
             title={newPassword ? 'Guardar contraseña' : 'Ingresar'}
             onPress={submit}
             loading={loading}
+            variant={quickLogin ? 'secondary' : 'primary'}
             disabled={newPassword ? !password || !confirm : !email || !password}
           />
         </View>
@@ -84,4 +126,12 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, color: '#cbd5e1', textAlign: 'center', marginTop: 6 },
   card: { backgroundColor: '#f8fafc', borderRadius: 18, padding: 20, borderTopWidth: 4, borderTopColor: colors.primary },
   error: { color: colors.danger, marginBottom: 12, fontWeight: '600' },
+  bioButton: {
+    flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 14,
+    backgroundColor: colors.primary,
+  },
+  bioIcon: { fontSize: 30 },
+  bioTitle: { color: '#fff', fontSize: 16, fontWeight: '800' },
+  bioEmail: { color: '#fde8e9', fontSize: 12 },
+  divider: { textAlign: 'center', color: colors.muted, fontSize: 12, marginVertical: 14 },
 });
