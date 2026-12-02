@@ -8,6 +8,7 @@ import { createDetection, DetectionStatus, updateDetectionStatus } from '../api/
 import type { WantedHit } from '../plates/usePlateScanner';
 import { colors } from '../theme/colors';
 import { Button, PlateBadge } from './ui';
+import { CaptureContext, CaptureSheet } from './CaptureSheet';
 
 const VIBRATION_PATTERN = [0, 600, 300, 600, 300, 600];
 
@@ -31,6 +32,8 @@ export function WantedAlert({ hit, email, onClose }: { hit: WantedHit; email: st
   const detectionId = useRef<Promise<string | undefined> | null>(null);
   const [saving, setSaving] = useState<DetectionStatus | null>(null);
   const [error, setError] = useState('');
+  /** Al iniciar la gestión se abre la ficha para llenar el formato de inventario */
+  const [capture, setCapture] = useState<CaptureContext | null>(null);
   const { result } = hit;
 
   useEffect(() => {
@@ -84,6 +87,17 @@ export function WantedAlert({ hit, email, onClose }: { hit: WantedHit; email: st
     try {
       const id = await detectionId.current;
       if (id) await updateDetectionStatus(id, status);
+      if (status === 'en_gestion' && id) {
+        const { context } = hit;
+        setCapture({
+          detectionId: id,
+          wantedPlateId: result.id,
+          plate: result.plate,
+          place: context.address || context.locationName,
+          startedAt: Date.now(),
+        });
+        return;
+      }
       onClose();
     } catch (e) {
       setError('No se pudo actualizar el estado. Revisa la conexión e intenta de nuevo.');
@@ -100,6 +114,8 @@ export function WantedAlert({ hit, email, onClose }: { hit: WantedHit; email: st
     ['Prioridad', result.priority],
     ['Observaciones', result.notes],
   ];
+
+  if (capture) return <CaptureSheet ctx={capture} onClose={onClose} />;
 
   return (
     <Modal visible animationType="fade" presentationStyle="fullScreen" onRequestClose={() => resolve('alerta')}>

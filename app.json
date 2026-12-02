@@ -11,7 +11,7 @@
       "bundleIdentifier": "com.sia.placas",
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "La cámara se usa para leer las placas de los vehículos en tiempo real.",
+        "NSCameraUsageDescription": "La cámara se usa para leer las placas de los vehículos en tiempo real y para tomar las fotos de cierre de la captura.",
         "NSLocationWhenInUseUsageDescription": "La ubicación se registra cuando se detecta un vehículo del listado para coordinar la captura.",
         "ITSAppUsesNonExemptEncryption": false,
         "NSFaceIDUsageDescription": "SIA Placas usa Face ID para que ingreses de forma rápida y segura."
@@ -69,6 +69,14 @@
         "expo-local-authentication",
         {
           "faceIDPermission": "SIA Placas usa Face ID para que ingreses de forma rápida y segura."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "La cámara se usa para tomar las fotos de cierre de la captura (formato firmado y vehículo).",
+          "photosPermission": false,
+          "microphonePermission": false
         }
       ]
     ]

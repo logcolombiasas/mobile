@@ -51,10 +51,26 @@ vibración) para iniciar la gestión de captura del vehículo.
 5. Si la placa está en el listado:
    - **Operario**: alerta a pantalla completa, sirena y vibración, y se crea un `PlateDetection`
      con la ubicación. El operario marca **"Iniciar gestión de captura"** o **"Falso positivo"**.
+     Al iniciar la gestión se abre la **ficha de captura** (ver abajo).
    - **Cámara fija**: suena una alerta corta, se crea el `PlateDetection` con el nombre del lugar
      y la cámara sigue escaneando. El administrador recibe la notificación en el panel web.
 
 También se puede **digitar la placa** manualmente (placas sucias, de noche, etc.) y encender la linterna.
+
+## Ficha de captura
+
+El formato de inventario (Ley 1676 de 2013) se sigue llenando **en papel**. La ficha le muestra al
+operario los datos para copiarlo en el mismo orden del formato impreso:
+
+- Encabezado (ciudad, fecha y hora), propietario, vehículo y datos de la solicitud, tomados del
+  listado con la query `captureSheet`. Lo que solo se puede ver con el vehículo (llaves, puertas,
+  kilometraje, documentos, inventario y policía) aparece como *llenar en el sitio*.
+- **Estado del oficio en vivo**: *Esperando oficio*, *Oficio solicitado al juzgado* o *Captura
+  habilitada*. Solo el administrador lo cambia desde el panel web. Cuando habilita, aparece el botón
+  para ver el PDF del oficio.
+- **Cierre**: con la captura habilitada, el operario toma una foto del formato firmado (obligatoria)
+  y hasta 6 fotos del vehículo (`expo-image-picker`). Se suben a Storage (`capturas/{detección}/`) y
+  la detección queda como `capturado`.
 
 ## Cámaras compatibles
 
